@@ -8,6 +8,8 @@ use App\Models\Pengguna;
 use App\Models\Tanaman;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 class AdplSyncTest extends TestCase
@@ -197,5 +199,49 @@ class AdplSyncTest extends TestCase
 
         $this->post(route('laporan-keuangan.archive', $laporan))->assertRedirect();
         $this->assertTrue($laporan->fresh()->status_arsip);
+    }
+
+    public function test_cuaca_falls_back_to_last_cached_data_when_api_is_down(): void
+    {
+        $this->actingAs($this->user('Field Officer'));
+
+        Http::fakeSequence()
+            ->push([
+                'current' => [
+                    'temperature_2m' => 28.5,
+                    'relative_humidity_2m' => 78,
+                    'apparent_temperature' => 31.0,
+                    'precipitation' => 0.0,
+                    'weather_code' => 1,
+                    'wind_speed_10m' => 8.4,
+                    'wind_direction_10m' => 120,
+                    'is_day' => 1,
+                ],
+                'daily' => [
+                    'time' => [now()->toDateString()],
+                    'weather_code' => [1],
+                    'temperature_2m_max' => [32.0],
+                    'temperature_2m_min' => [23.0],
+                    'precipitation_sum' => [0.0],
+                ],
+            ], 200)
+            ->push(null, 503);
+
+        $this->getJson(route('cuaca.index'))
+            ->assertOk()
+            ->assertJsonPath('stale', false)
+            ->assertJsonPath('current.temperature_2m', 28.5);
+
+        // Hapus cache 15 menit sambil mempertahankan cache cadangan (:last)
+        $geo = app(\App\Services\GeometriPeta::class);
+        [$lon, $lat] = $geo->pusat([]);
+        $key = 'sengonis:cuaca:'.sprintf('%.4f:%.4f', round($lat, 4), round($lon, 4));
+        Cache::forget($key);
+
+        $this->getJson(route('cuaca.index'))
+            ->assertOk()
+            ->assertJsonPath('stale', true)
+            ->assertJsonPath('sumber', 'Cache terakhir')
+            ->assertJsonPath('current.temperature_2m', 28.5);
     }
 }

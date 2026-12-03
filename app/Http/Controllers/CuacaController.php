@@ -18,9 +18,11 @@ class CuacaController extends Controller
         $lat = round($lat, 4);
         $lon = round($lon, 4);
         $key = 'sengonis:cuaca:'.sprintf('%.4f:%.4f', $lat, $lon);
+        $lastKey = $key.':last';
+        $stale = false;
 
         try {
-            $result = Cache::remember($key, now()->addMinutes(15), function () use ($lat, $lon) {
+            $result = Cache::remember($key, now()->addMinutes(15), function () use ($lat, $lon, $lastKey) {
                 $response = Http::acceptJson()->timeout(10)->get('https://api.open-meteo.com/v1/forecast', [
                     'latitude' => $lat,
                     'longitude' => $lon,
@@ -34,16 +36,36 @@ class CuacaController extends Controller
                 if (!is_array($payload['current'] ?? null) || !is_array($payload['daily'] ?? null)) {
                     throw new \RuntimeException('Format data cuaca tidak sesuai.');
                 }
-                return ['current' => $payload['current'], 'daily' => $payload['daily'], 'fetched_at' => now()->toIso8601String()];
+                $fresh = ['current' => $payload['current'], 'daily' => $payload['daily'], 'fetched_at' => now()->toIso8601String()];
+                $prev = Cache::get($lastKey);
+                if (! is_array($prev) || $this->cuacaBerubah($prev['current'] ?? [], $fresh['current'])) {
+                    Cache::forever($lastKey, $fresh);
+                }
+                return $fresh;
             });
-            return response()->json([
-                ...$result, 'lokasi' => ['latitude' => $lat, 'longitude' => $lon],
-                'peringatan' => $this->peringatan($result), 'sumber' => 'Open-Meteo',
-            ]);
         } catch (Throwable $e) {
             report($e);
-            return response()->json(['message' => 'Cuaca tidak dapat dimuat. Periksa koneksi server ke Open-Meteo.'], 503);
+            $result = Cache::get($lastKey);
+            if (! is_array($result)) {
+                return response()->json(['message' => 'Cuaca tidak dapat dimuat. Periksa koneksi server ke Open-Meteo.'], 503);
+            }
+            $stale = true;
         }
+
+        return response()->json([
+            ...$result,
+            'lokasi' => ['latitude' => $lat, 'longitude' => $lon],
+            'peringatan' => $this->peringatan($result),
+            'sumber' => $stale ? 'Cache terakhir' : 'Open-Meteo',
+            'stale' => $stale,
+        ]);
+    }
+
+    private function cuacaBerubah(array $lama, array $baru): bool
+    {
+        return ($lama['temperature_2m'] ?? null) !== ($baru['temperature_2m'] ?? null)
+            || ($lama['weather_code'] ?? null) !== ($baru['weather_code'] ?? null)
+            || ($lama['precipitation'] ?? null) !== ($baru['precipitation'] ?? null);
     }
 
     private function peringatan(array $w): array
