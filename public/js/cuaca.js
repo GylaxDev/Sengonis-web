@@ -28,7 +28,7 @@
       <p class="weather-meta">Terasa ${num(c.apparent_temperature)}°C · Kelembapan ${num(c.relative_humidity_2m)}% · Angin ${num(c.wind_speed_10m)} km/j ${dir(c.wind_direction_10m)} · Hujan ${num(c.precipitation,1)} mm</p>
       <div class="weather-forecast">${forecast}</div>
       <div class="weather-alert risk-${+advice.tingkat || 0}">${icon(+advice.tingkat ? 'triangle-alert' : 'circle-check')}<span>${safe(advice.pesan)}</span></div>
-      <p class="mini-sub">Diperbarui ${safe(new Date(data.fetched_at).toLocaleString('id-ID', {timeZone:'Asia/Jakarta',dateStyle:'short',timeStyle:'short'}))} WIB · sekitar ${num(data.lokasi?.latitude,4)}, ${num(data.lokasi?.longitude,4)}</p>`;
+      <p class="mini-sub">Diperbarui ${safe(new Date(data.fetched_at).toLocaleString('id-ID', {timeZone:'Asia/Jakarta',dateStyle:'short',timeStyle:'short'}))} WIB · sekitar ${num(data.lokasi?.latitude,4)}, ${num(data.lokasi?.longitude,4)}${data.stale ? ' · Data terakhir (API offline)' : ''}</p>`;
     if (window.lucide) window.lucide.createIcons();
   };
   let active = false;

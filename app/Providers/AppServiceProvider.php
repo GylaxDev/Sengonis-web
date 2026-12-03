@@ -20,9 +20,9 @@ class AppServiceProvider extends ServiceProvider
             if (! auth()->check()) return;
             $view->with('shellSummary', [
                 'keuangan' => Keuangan::where('status_validasi', 'Pending validation')->count(),
-                'laporan' => LaporanKeuangan::where('status_verifikasi', 'Draft')->where('status_arsip', false)->count(),
-                'kematian' => LaporanKematian::where('status_verifikasi', 'Draft')->where('status_arsip', false)->count(),
-                'hidup' => Tanaman::where('status_pertumbuhan', '!=', 'Dead')->count(),
+                'laporan' => LaporanKeuangan::where('status_verifikasi', LaporanKeuangan::STATUS_TERKIRIM)->where('status_arsip', false)->count(),
+                'kematian' => LaporanKematian::where('status_verifikasi', LaporanKematian::STATUS_TERKIRIM)->where('status_arsip', false)->count(),
+                'hidup' => Tanaman::hidup()->count(),
                 'blok' => BlokPeta::count(),
             ]);
         });

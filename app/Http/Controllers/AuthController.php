@@ -12,7 +12,7 @@ class AuthController extends Controller
 {
     public function loginForm()
     {
-        return view('auth.login', ['jumlahHidup' => Tanaman::where('status_pertumbuhan', '!=', 'Dead')->count(), 'jumlahBlok' => BlokPeta::count()]);
+        return view('auth.login', ['jumlahHidup' => Tanaman::hidup()->count(), 'jumlahBlok' => BlokPeta::count()]);
     }
 
     public function login(Request $request)

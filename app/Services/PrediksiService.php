@@ -40,7 +40,7 @@ class PrediksiService
             $months[$key][$type] += (float) $t->nominal;
         }
         $deaths = LaporanKematian::query()
-            ->where('status_verifikasi', 'Verified')
+            ->where('status_verifikasi', LaporanKematian::STATUS_DITERIMA)
             ->whereDate('tanggal_kematian', '>=', $start->toDateString())
             ->whereDate('tanggal_kematian', '<', $awalBulanIni->toDateString())->get();
         foreach ($deaths as $death) {

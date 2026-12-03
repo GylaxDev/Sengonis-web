@@ -7,6 +7,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class LaporanKematian extends Model
 {
+    public const STATUS_RANCANGAN = 'Rancangan';
+    public const STATUS_TERKIRIM = 'Terkirim';
+    public const STATUS_DITERIMA = 'Diterima';
+    public const STATUS_DITOLAK = 'Ditolak';
+
     protected $table = 'laporan_kematian';
     protected $primaryKey = 'id_laporan_kematian';
     public $timestamps = false;

@@ -14,7 +14,7 @@ return new class extends Migration {
             $table->decimal('tinggi_pohon', 10, 2)->default(0);
             $table->decimal('diameter_pohon', 10, 2)->default(0);
             $table->unsignedInteger('lokasi_blok');
-            $table->string('status_pertumbuhan', 20)->default('Seedling');
+            $table->string('status_pertumbuhan', 20)->default('Pembibitan');
             // Pelengkap untuk fitur peta dari versi HTML asli (opsional).
             $table->decimal('latitude', 10, 7)->nullable();
             $table->decimal('longitude', 10, 7)->nullable();

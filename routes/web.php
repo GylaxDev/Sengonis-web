@@ -29,7 +29,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::resource('tanaman', TanamanController::class)->except(['show']);
     Route::resource('keuangan', KeuanganController::class)->except(['show']);
     Route::resource('laporan-keuangan', LaporanKeuanganController::class)->except(['show', 'destroy']);
+    Route::post('/laporan-keuangan/{laporan_keuangan}/kirim', [LaporanKeuanganController::class, 'submit'])->name('laporan-keuangan.submit');
     Route::resource('laporan-kematian', LaporanKematianController::class)->except(['show', 'destroy']);
+    Route::post('/laporan-kematian/{laporan_kematian}/kirim', [LaporanKematianController::class, 'submit'])->name('laporan-kematian.submit');
     Route::get('/prediksi', fn () => to_route('dashboard', request()->only('page'))->withFragment('prediksi'))->name('prediksi.index');
     Route::get('/profil', [ProfilController::class, 'index'])->name('profil.index');
     Route::put('/profil', [ProfilController::class, 'update'])->name('profil.update');
