@@ -13,7 +13,7 @@ return new class extends Migration {
             $table->unsignedInteger('FK_tanaman');
             $table->date('tanggal_kematian');
             $table->unsignedInteger('jumlah_mati');
-            $table->string('status_verifikasi', 20)->default('Draft');
+            $table->string('status_verifikasi', 20)->default('Rancangan');
             $table->boolean('status_arsip')->default(false);
             $table->text('penyebab_kematian');
             $table->foreign('FK_pengguna')->references('id_pengguna')->on('pengguna')->restrictOnDelete();

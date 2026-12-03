@@ -8,7 +8,7 @@
     loader.textContent = 'MapLibre gagal dimuat. Periksa koneksi internet dan muat ulang halaman.';
     return;
   }
-  const colors = {Seedling:'#9ed36a', Growing:'#4c9a3a', Mature:'#1f6b2a', Dead:'#8d8d8d'};
+  const colors = {Pembibitan:'#9ed36a', Vegetatif:'#4c9a3a', Dewasa:'#1f6b2a', Terjual:'#d99b26', Mati:'#8d8d8d'};
   const blocks = data.blocks || [], plants = data.markers || [];
   const center = data.center || [113.718, -8.14];
   const gj = features => ({type:'FeatureCollection', features});
@@ -21,7 +21,7 @@
   function disk(p,r) {const points=[];for(let i=0;i<12;i++){const a=i*Math.PI*2/12;points.push(offset(p,Math.cos(a)*r,Math.sin(a)*r));}return closed(points);}
   const blockGeo = gj(blocks.map(b => ft({nomor:b.nomor}, {type:'Polygon',coordinates:[closed(b.koordinat)]})));
   const treePoints = gj(plants.map(t => ft({id:t.id,blok:t.blok,status:t.status}, {type:'Point',coordinates:[t.lng,t.lat]})));
-  const treeColumns = gj(plants.map(t => ft({id:t.id, color: colors[t.status]||colors.Growing, height:Math.max(0.3, +t.tinggi||0)}, {type:'Polygon',coordinates:[disk([t.lng,t.lat],Math.min(2.2,.5+(+t.tinggi||0)*.15))]})));
+  const treeColumns = gj(plants.map(t => ft({id:t.id, color: colors[t.status]||colors.Vegetatif, height:Math.max(0.3, +t.tinggi||0)}, {type:'Polygon',coordinates:[disk([t.lng,t.lat],Math.min(2.2,.5+(+t.tinggi||0)*.15))]})));
   const map = new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/liberty',center,zoom:17,pitch:60,bearing:-20,maxPitch:80,attributionControl:true});
   map.addControl(new maplibregl.NavigationControl({visualizePitch:true}), 'top-right');
   map.addControl(new maplibregl.ScaleControl({unit:'metric'}), 'bottom-left');
@@ -85,12 +85,12 @@
     map.addLayer({id:'blocks-fill',type:'fill',source:'blocks',paint:{'fill-color':'#3f8f45','fill-opacity':0.22}}, firstSymbol);
     map.addLayer({id:'blocks-outline',type:'line',source:'blocks',paint:{'line-color':'#1f5a28','line-width':3}},firstSymbol);
     map.addLayer({id:'tree-columns',type:'fill-extrusion',source:'trees',paint:{'fill-extrusion-color':['get','color'],'fill-extrusion-height':['get','height'],'fill-extrusion-base':0,'fill-extrusion-opacity':0.92}});
-    map.addLayer({id:'plant-dots',type:'circle',source:'plants',paint:{'circle-radius':['interpolate',['linear'],['zoom'],15,2,18,4,20,7],'circle-color':['match',['get','status'],'Seedling',colors.Seedling,'Growing',colors.Growing,'Mature',colors.Mature,colors.Dead],'circle-stroke-color':'#fff','circle-stroke-width':1}});
+    map.addLayer({id:'plant-dots',type:'circle',source:'plants',paint:{'circle-radius':['interpolate',['linear'],['zoom'],15,2,18,4,20,7],'circle-color':['match',['get','status'],'Pembibitan',colors.Pembibitan,'Vegetatif',colors.Vegetatif,'Dewasa',colors.Dewasa,'Terjual',colors.Terjual,colors.Mati],'circle-stroke-color':'#fff','circle-stroke-width':1}});
     map.addLayer({id:'draft-line',type:'line',source:'draft',filter:['==',['geometry-type'],'LineString'],paint:{'line-color':'#e3a21a','line-width':3,'line-dasharray':[2,1]}});
     map.addLayer({id:'draft-points',type:'circle',source:'draft',filter:['==',['geometry-type'],'Point'],paint:{'circle-radius':6,'circle-color':'#e3a21a','circle-stroke-color':'#fff','circle-stroke-width':2}});
     blocks.forEach(block=>{
       const element=document.createElement('div');element.className='map-block-label';
-      const live=plants.filter(p=>p.blok===block.nomor&&p.status!=='Dead').length;
+      const live=plants.filter(p=>p.blok===block.nomor&&p.status!=='Mati'&&p.status!=='Terjual').length;
       const bold=document.createElement('b');bold.textContent='Blok '+block.nomor;
       const small=document.createElement('small');small.textContent=live+' pohon hidup';
       element.append(bold,small);

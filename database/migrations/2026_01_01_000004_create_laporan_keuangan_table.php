@@ -16,7 +16,7 @@ return new class extends Migration {
             $table->boolean('status_arsip')->default(false);
             // Kolom tambahan untuk laporan per bulan dan verifikasi Owner.
             $table->string('periode', 7);
-            $table->string('status_verifikasi', 20)->default('Draft');
+            $table->string('status_verifikasi', 20)->default('Rancangan');
             $table->foreign('FK_pengguna')->references('id_pengguna')->on('pengguna')->restrictOnDelete();
             $table->foreign('FK_keuangan')->references('id_keuangan')->on('keuangan')->nullOnDelete();
         });

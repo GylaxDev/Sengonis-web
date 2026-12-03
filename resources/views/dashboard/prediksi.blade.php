@@ -18,7 +18,7 @@
                 <div>Kerugian aktual bulan terakhir<b>Rp{{ number_format($prediksiSaatIni['kerugian_terakhir'], 0, ',', '.') }}</b></div>
             </div>
         @else
-            <p class="mini-sub">Prediksi belum tersedia. Diperlukan transaksi tervalidasi dari setidaknya 7 bulan berbeda yang sudah selesai.</p>
+            <p class="mini-sub">Belum tersedia — Data Belum Cukup Untuk Prediksi. Diperlukan transaksi tervalidasi dari minimal 7 bulan berbeda yang sudah selesai.</p>
         @endif
     </div>
     <div>

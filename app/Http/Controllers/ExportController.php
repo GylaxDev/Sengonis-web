@@ -19,7 +19,7 @@ class ExportController extends Controller
             $rows = match ($jenis) {
                 'tanaman' => [
                     ['ID', 'Tanggal tanam', 'Tinggi (m)', 'Diameter (cm)', 'Blok', 'Pertumbuhan'],
-                    Tanaman::orderBy('id_tanaman')->get()->map(fn ($t) => [$t->id_tanaman, $t->tanggal_tanam->format('Y-m-d'), $t->tinggi_pohon, $t->diameter_pohon, $t->lokasi_blok, $t->status_pertumbuhan]),
+                    Tanaman::aktif()->orderBy('id_tanaman')->get()->map(fn ($t) => [$t->id_tanaman, $t->tanggal_tanam->format('Y-m-d'), $t->tinggi_pohon, $t->diameter_pohon, $t->lokasi_blok, $t->status_pertumbuhan]),
                 ],
                 'keuangan' => [
                     ['ID', 'Tanggal', 'Jenis', 'Nominal (Rp)', 'Pembayaran', 'Validasi'],

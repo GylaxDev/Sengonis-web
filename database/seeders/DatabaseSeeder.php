@@ -33,7 +33,7 @@ class DatabaseSeeder extends Seeder
             BlokPeta::firstOrCreate(['nomor_blok' => $poly['nomor_blok']], ['koordinat' => $poly['koordinat']]);
         }
 
-        $status = ['Seedling', 'Growing', 'Growing', 'Mature', 'Growing', 'Mature', 'Dead'];
+        $status = ['Pembibitan', 'Vegetatif', 'Vegetatif', 'Dewasa', 'Vegetatif', 'Terjual', 'Mati'];
         for ($i = 1; $i <= 36; $i++) {
             $blokNo = 1 + ($i % 4);
             // Grid 3×3 di tiap blok: 36 tanaman memperoleh posisi demo yang konsisten.
@@ -54,6 +54,7 @@ class DatabaseSeeder extends Seeder
                 'latitude' => round($latitude, 7),
                 'longitude' => round($longitude, 7),
                 'status_pertumbuhan' => $status[$i % count($status)],
+                'status_arsip' => false,
             ]);
         }
 
@@ -83,7 +84,7 @@ class DatabaseSeeder extends Seeder
                 'tanggal_kematian' => Carbon::today()->startOfMonth()->subMonthsNoOverflow($m)->addDays(16),
                 'jumlah_mati' => 1 + ($m % 5),
                 'penyebab_kematian' => $m % 2 ? 'Hama (boktor)' : 'Kekeringan',
-                'status_verifikasi' => 'Verified',
+                'status_verifikasi' => 'Diterima',
                 'status_arsip' => $m > 9,
             ]);
         }
@@ -95,14 +96,14 @@ class DatabaseSeeder extends Seeder
             'periode' => Carbon::today()->subMonth()->format('Y-m'),
             'total_pendapatan' => 4200000,
             'total_pengeluaran' => 3000000,
-            'status_verifikasi' => 'Draft',
+            'status_verifikasi' => 'Rancangan',
             'status_arsip' => false,
         ]);
         LaporanKematian::create([
             'FK_pengguna' => $officer->id_pengguna, 'FK_tanaman' => 7,
             'tanggal_kematian' => Carbon::today()->subDays(20),
             'jumlah_mati' => 2, 'penyebab_kematian' => 'Hama (boktor)',
-            'status_verifikasi' => 'Draft', 'status_arsip' => false,
+            'status_verifikasi' => 'Terkirim', 'status_arsip' => false,
         ]);
     }
 }

@@ -14,7 +14,7 @@ class PetaController extends Controller
 {
     public function index(GeometriPeta $geo)
     {
-        $tanaman = Tanaman::query()->get();
+        $tanaman = Tanaman::aktif()->get();
         $blocks = BlokPeta::query()->orderBy('nomor_blok')->get()->map(fn ($b) => [
             'nomor' => $b->nomor_blok,
             'koordinat' => $b->koordinat,

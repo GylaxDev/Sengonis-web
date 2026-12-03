@@ -8,7 +8,8 @@
         <label class="fld">Blok<input type="number" min="1" step="1" name="lokasi_blok" required value="{{ old('lokasi_blok', $item->lokasi_blok ?? request()->query('lokasi_blok', 1)) }}">@error('lokasi_blok')<span class="field-error">{{ $message }}</span>@enderror</label>
         <label class="fld">Tinggi pohon (meter)<input type="number" step="0.01" min="0" name="tinggi_pohon" required value="{{ old('tinggi_pohon', $item->tinggi_pohon ?? 0) }}">@error('tinggi_pohon')<span class="field-error">{{ $message }}</span>@enderror</label>
         <label class="fld">Diameter pohon (cm)<input type="number" step="0.01" min="0" name="diameter_pohon" required value="{{ old('diameter_pohon', $item->diameter_pohon ?? 0) }}">@error('diameter_pohon')<span class="field-error">{{ $message }}</span>@enderror</label>
-        <label class="fld">Status pertumbuhan<select name="status_pertumbuhan" required>@foreach(['Seedling', 'Growing', 'Mature', 'Dead'] as $s)<option value="{{ $s }}" @selected(old('status_pertumbuhan', $item->status_pertumbuhan ?? 'Seedling') === $s)>{{ $s }}</option>@endforeach</select></label>
+        @php($statusOptions = $item->exists ? (\App\Models\Tanaman::TRANSITIONS[$item->status_pertumbuhan] ?? \App\Models\Tanaman::STATUSES) : \App\Models\Tanaman::STATUSES)
+        <label class="fld">Status pertumbuhan<select name="status_pertumbuhan" required>@foreach($statusOptions as $s)<option value="{{ $s }}" @selected(old('status_pertumbuhan', $item->status_pertumbuhan ?? 'Pembibitan') === $s)>{{ $s }}</option>@endforeach</select>@error('status_pertumbuhan')<span class="field-error">{{ $message }}</span>@enderror</label>
         <details class="optional-coordinates full" @if(request()->filled('latitude') || request()->filled('longitude')) open @endif>
             <summary>Koordinat peta (opsional)</summary>
             <div class="coords-grid">

@@ -33,7 +33,7 @@
         <section class="card" id="map-block-list"><div class="ch-h"><h2>Blok kebun</h2><span class="pill">{{ $jumlahBlok }} blok</span></div>
             @forelse($blocks as $block)
             <div class="map-block-row">
-                <button type="button" class="map-block-focus" data-focus-block="{{ $block['nomor'] }}"><strong>Blok {{ $block['nomor'] }}</strong><small>{{ collect($markers)->where('blok', $block['nomor'])->where('status', '!=', 'Dead')->count() }} pohon hidup dari {{ collect($markers)->where('blok', $block['nomor'])->count() }} berkoordinat</small></button>
+                <button type="button" class="map-block-focus" data-focus-block="{{ $block['nomor'] }}"><strong>Blok {{ $block['nomor'] }}</strong><small>{{ collect($markers)->where('blok', $block['nomor'])->whereNotIn('status', ['Mati', 'Terjual'])->count() }} pohon hidup dari {{ collect($markers)->where('blok', $block['nomor'])->count() }} berkoordinat</small></button>
                 @if(auth()->user()->isOwner())
                 <button type="button" class="btn ghost sm" data-draw-block="{{ $block['nomor'] }}" title="Gambar ulang batas">Gambar ulang</button>
                 <form method="POST" action="{{ route('peta.blok.delete', $block['nomor']) }}" onsubmit="return confirm('Hapus blok ini? Koordinat tanaman di blok ini akan dikosongkan.')">@csrf @method('DELETE')<button type="submit" class="btn ghost sm" title="Hapus blok">Hapus</button></form>

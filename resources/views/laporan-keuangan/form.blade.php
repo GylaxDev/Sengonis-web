@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', $item->exists ? 'Edit Laporan Keuangan' : 'Buat Laporan Keuangan')
 @section('content')
-<div class="ph"><div><h1><i data-lucide="file-text"></i>{{ $item->exists ? 'Edit Laporan Keuangan' : 'Laporan Keuangan Baru' }}</h1><p>Isi rekap pendapatan dan pengeluaran. Owner dapat memverifikasi setelah disimpan.</p></div><a class="btn ghost" href="{{ route('laporan-keuangan.index') }}"><i data-lucide="arrow-left"></i>Kembali</a></div>
+<div class="ph"><div><h1><i data-lucide="file-text"></i>{{ $item->exists ? 'Edit Laporan Keuangan' : 'Laporan Keuangan Baru' }}</h1><p>Isi rekap pendapatan dan pengeluaran. Kirim rancangan agar dapat diverifikasi Owner.</p></div><a class="btn ghost" href="{{ route('laporan-keuangan.index') }}"><i data-lucide="arrow-left"></i>Kembali</a></div>
 <section class="card form-card"><form method="POST" action="{{ $item->exists ? route('laporan-keuangan.update', $item) : route('laporan-keuangan.store') }}">@csrf @if($item->exists)@method('PUT')@endif
 <div class="form-grid">
 <label class="fld">Periode (bulan)<input type="month" name="periode" value="{{ old('periode', $item->periode ?? now()->format('Y-m')) }}" required></label>
