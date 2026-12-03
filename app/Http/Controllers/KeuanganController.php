@@ -25,7 +25,11 @@ class KeuanganController extends Controller
     }
 
     public function create() { return view('keuangan.form', ['item' => new Keuangan]); }
-    public function edit(Keuangan $keuangan) { return view('keuangan.form', ['item' => $keuangan]); }
+    public function edit(Request $request, Keuangan $keuangan)
+    {
+        $this->canEdit($request, $keuangan);
+        return view('keuangan.form', ['item' => $keuangan]);
+    }
 
     public function store(Request $request)
     {

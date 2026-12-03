@@ -63,9 +63,12 @@
     const content=document.createElement('div');
     const heading=document.createElement('strong');heading.textContent='Tanaman #'+p.id;
     const details=document.createElement('p');details.style.margin='5px 0';details.textContent=`Blok ${p.blok} · ${p.status} · ${p.tinggi} m · diameter ${p.diameter} cm · ${p.tanggal}`;
-    const anchor=document.createElement('a');anchor.href=p.ubah_url;anchor.textContent='Edit tanaman';
-    anchor.addEventListener('click',e=>{if(window.SengonisModal){e.preventDefault();window.SengonisModal.open(anchor.href);}});
-    content.append(heading,details,anchor);
+    content.append(heading,details);
+    if(p.ubah_url){
+      const anchor=document.createElement('a');anchor.href=p.ubah_url;anchor.textContent='Edit tanaman';
+      anchor.addEventListener('click',e=>{if(window.SengonisModal){e.preventDefault();window.SengonisModal.open(anchor.href);}});
+      content.append(anchor);
+    }
     if(popup)popup.remove();
     popup=new maplibregl.Popup({offset:9}).setLngLat([p.lng,p.lat]).setDOMContent(content).addTo(map);
   }

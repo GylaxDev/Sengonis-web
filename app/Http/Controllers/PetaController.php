@@ -29,7 +29,7 @@ class PetaController extends Controller
                 'tinggi' => (float) $t->tinggi_pohon,
                 'diameter' => (float) $t->diameter_pohon,
                 'tanggal' => $t->tanggal_tanam->toDateString(),
-                'ubah_url' => route('tanaman.edit', $t),
+                'ubah_url' => (auth()->user()->isOwner() || auth()->id() === $t->FK_pengguna) ? route('tanaman.edit', $t) : null,
             ])->values()->all();
 
         // Pusat kebun tetap valid walau seluruh batas blok belum diinput.

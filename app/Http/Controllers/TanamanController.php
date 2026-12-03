@@ -29,7 +29,12 @@ class TanamanController extends Controller
     }
 
     public function create() { return view('tanaman.form', ['item' => new Tanaman]); }
-    public function edit(Tanaman $tanaman) { return view('tanaman.form', ['item' => $tanaman]); }
+    public function edit(Request $request, Tanaman $tanaman)
+    {
+        $this->authorizeEditor($request, $tanaman->FK_pengguna);
+        abort_if($tanaman->status_arsip, 404);
+        return view('tanaman.form', ['item' => $tanaman]);
+    }
 
     public function store(Request $request)
     {

@@ -30,12 +30,12 @@
             @php
                 $jumlahTahap = max(1, $jumlahTanaman);
                 $maksBlok = max(1, $blok->max(fn($b) => $b->count()));
-                $tahapWarna = ['Seedling' => '#9ed36a', 'Growing' => '#4c9a3a', 'Mature' => '#6d5d3f', 'Dead' => '#8d8d8d'];
+                $tahapWarna = ['Pembibitan' => '#9ed36a', 'Vegetatif' => '#4c9a3a', 'Dewasa' => '#1f6b2a', 'Terjual' => '#d99b26', 'Mati' => '#8d8d8d'];
             @endphp
             <div class="stk" role="img" aria-label="Komposisi pertumbuhan tanaman">@foreach($tahapWarna as $status => $warna)@if($tahap->get($status, 0))<i style="flex:{{ $tahap->get($status) }};background:{{ $warna }}" title="{{ $status }}: {{ $tahap->get($status) }}"></i>@endif @endforeach</div>
             <div class="lgd" style="margin:10px 0 18px">@foreach($tahapWarna as $status => $warna)<span><i style="background:{{ $warna }}"></i>{{ $status }} {{ $tahap->get($status, 0) }}</span>@endforeach</div>
             @forelse($blok as $id => $items)
-                @php $hidup = $items->where('status_pertumbuhan', '!=', 'Dead'); $tinggi = $hidup->avg('tinggi_pohon') ?? 0; @endphp
+                @php $hidup = $items->whereNotIn('status_pertumbuhan', ['Mati', 'Terjual']); $tinggi = $hidup->avg('tinggi_pohon') ?? 0; @endphp
                 <div class="hz"><span>Blok {{ $id }} · {{ number_format($tinggi,1,',','.') }} m</span><div class="t"><i style="width:{{ $hidup->count() / $maksBlok * 100 }}%"></i></div><span>{{ $hidup->count() }}/{{ $items->count() }}</span></div>
             @empty<p class="mut">Belum ada tanaman.</p>@endforelse
         </section>

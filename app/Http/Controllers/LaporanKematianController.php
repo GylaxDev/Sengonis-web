@@ -26,7 +26,9 @@ class LaporanKematianController extends Controller
     public function edit(Request $request, LaporanKematian $laporan_kematian)
     {
         $this->canEditOrSubmit($request, $laporan_kematian, [LaporanKematian::STATUS_RANCANGAN, LaporanKematian::STATUS_DITOLAK]);
-        return view('laporan-kematian.form', ['item' => $laporan_kematian, 'tanaman' => Tanaman::aktif()->orderBy('id_tanaman')->get()]);
+        $tanaman = Tanaman::where(fn ($q) => $q->where('status_arsip', false)->orWhere('id_tanaman', $laporan_kematian->FK_tanaman))
+            ->orderBy('id_tanaman')->get();
+        return view('laporan-kematian.form', ['item' => $laporan_kematian, 'tanaman' => $tanaman]);
     }
 
     public function store(Request $request)

@@ -244,4 +244,102 @@ class AdplSyncTest extends TestCase
             ->assertJsonPath('sumber', 'Cache terakhir')
             ->assertJsonPath('current.temperature_2m', 28.5);
     }
+
+    public function test_dashboard_composition_and_all_core_pages_render_without_errors(): void
+    {
+        $owner = $this->user('Owner');
+        $officer = $this->user('Field Officer');
+        $otherOfficer = $this->user('Field Officer');
+
+        $t1 = Tanaman::create([
+            'FK_pengguna' => $officer->id_pengguna, 'tanggal_tanam' => now()->subMonth()->toDateString(),
+            'tinggi_pohon' => 2.5, 'diameter_pohon' => 4.0, 'lokasi_blok' => 1,
+            'status_pertumbuhan' => 'Vegetatif', 'status_arsip' => false,
+        ]);
+        $t2 = Tanaman::create([
+            'FK_pengguna' => $officer->id_pengguna, 'tanggal_tanam' => now()->subMonths(6)->toDateString(),
+            'tinggi_pohon' => 5.0, 'diameter_pohon' => 9.0, 'lokasi_blok' => 1,
+            'status_pertumbuhan' => 'Terjual', 'status_arsip' => false,
+        ]);
+        $t3 = Tanaman::create([
+            'FK_pengguna' => $officer->id_pengguna, 'tanggal_tanam' => now()->subMonths(2)->toDateString(),
+            'tinggi_pohon' => 1.0, 'diameter_pohon' => 2.0, 'lokasi_blok' => 1,
+            'status_pertumbuhan' => 'Mati', 'status_arsip' => true,
+        ]);
+
+        $keu = \App\Models\Keuangan::create([
+            'FK_pengguna' => $officer->id_pengguna, 'tanggal_transaksi' => now()->toDateString(),
+            'jenis_transaksi' => 'Sale', 'nominal' => 1000000, 'status_pembayaran' => 'Paid',
+            'status_validasi' => 'Validated',
+        ]);
+
+        // Edit guards
+        $this->actingAs($otherOfficer)->get(route('tanaman.edit', $t1))->assertForbidden();
+        $this->actingAs($officer)->get(route('tanaman.edit', $t3))->assertNotFound();
+        $this->actingAs($officer)->get(route('keuangan.edit', $keu))->assertForbidden();
+
+        // Dashboard shows Indonesian status counts & excludes Terjual from living count (1/2)
+        $this->actingAs($owner)->get(route('dashboard'))
+            ->assertOk()
+            ->assertSeeText('Vegetatif 1')
+            ->assertSeeText('Terjual 1')
+            ->assertSeeText('1/2');
+
+        // Smoke test all core GET routes for Owner
+        foreach (['/tanaman', '/tanaman/create', '/peta', '/keuangan', '/keuangan/create', '/laporan-keuangan', '/laporan-kematian', '/profil', '/pengguna', '/pengguna/create'] as $url) {
+            $this->actingAs($owner)->get($url)->assertOk();
+        }
+        // Smoke test Field Officer create pages
+        foreach (['/laporan-keuangan/create', '/laporan-kematian/create'] as $url) {
+            $this->actingAs($officer)->get($url)->assertOk();
+        }
+    }
+
+    public function test_peta_hides_edit_url_for_plants_owned_by_another_officer(): void
+    {
+        $officerA = $this->user('Field Officer');
+        $officerB = $this->user('Field Officer');
+
+        $plant = Tanaman::create([
+            'FK_pengguna' => $officerA->id_pengguna,
+            'tanggal_tanam' => now()->subMonth()->toDateString(),
+            'tinggi_pohon' => 2.0,
+            'diameter_pohon' => 4.0,
+            'lokasi_blok' => 1,
+            'status_pertumbuhan' => 'Vegetatif',
+            'status_arsip' => false,
+            'latitude' => -8.1400000,
+            'longitude' => 113.7180000,
+        ]);
+
+        $editUrlJson = json_encode(route('tanaman.edit', $plant));
+        $this->actingAs($officerB)->get(route('peta.index'))
+            ->assertOk()
+            ->assertDontSee($editUrlJson, false);
+
+        $this->actingAs($officerA)->get(route('peta.index'))
+            ->assertOk()
+            ->assertSee($editUrlJson, false);
+    }
+
+    public function test_profil_password_update_preserves_phone_number(): void
+    {
+        $user = Pengguna::create([
+            'role' => 'Field Officer',
+            'nama_pengguna' => 'Petugas Profil',
+            'username' => Str::random(12),
+            'password' => 'password123',
+            'no_telepon' => '081234567890',
+            'status_aktif' => true,
+        ]);
+
+        $this->actingAs($user)->put(route('profil.update'), [
+            'nama_pengguna' => 'Petugas Profil',
+            'password_lama' => 'password123',
+            'password_baru' => 'newpassword123',
+            'password_baru_confirmation' => 'newpassword123',
+        ])->assertRedirect()->assertSessionHas('success');
+
+        $this->assertSame('081234567890', $user->fresh()->no_telepon);
+    }
 }
